@@ -15,4 +15,4 @@ This repository holds only the built web version of the game.
 
 The game saves in your browser when you rest at home, go ashore or save from the pause menu.
 
-Made with Godot. © Ranga Studio. All rights reserved.
+Made with Godot. All rights reserved.
