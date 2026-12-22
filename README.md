@@ -12,8 +12,8 @@ This repository holds only the built web version of the game.
 - **Computer:** click the game once. A / D or the arrow keys walk and row, Space does what the
   prompt on screen shows (board, cast, strike, land). The small icons open the bag, the journal
   and the settings.
-- **Phone or tablet:** hold it sideways and tap. Thumb buttons come up by themselves: the arrows
-  walk and row, the round button acts.
+- **Phone or tablet:** tap to play, sideways or upright. Thumb buttons come up by themselves: the
+  arrows walk and row, the round button acts.
 
 The game saves in your browser.
 
