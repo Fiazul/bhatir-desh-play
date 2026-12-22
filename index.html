@@ -108,7 +108,14 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 @keyframes bd-slide { from { transform: translateX(0); } to { transform: translateX(186%); } }
 #bd-err { display: none; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; background: #5b3943; color: #f3ead2;
   border: 1px solid #9b3943; border-radius: 8px; font: 14px/1.4 system-ui, sans-serif; padding: 10px 12px; text-align: center; }
-#bd-full { position: fixed; left: 8px; top: 8px; z-index: 15; width: 40px; height: 40px; border-radius: 10px;
+/* The game's HUD stands in the same CSS px on every phone (the UI is sized from the glass, not the pixels): chips
+   from the left edge at x 17..203, y 14..38, and the hull, wet and lamp chips under them down to y 109 at the
+   most; the clock and menu at the right (W-134..W-17, y 6..50); the thumb pads at the bottom (left x 17..121,
+   right W-76..W-16 with the bag and journal column above it from H-156). The button is 40x40 at the left edge
+   under the chips (x 8..48, y 118..158): at 390x844, 844x390 and 360x640 it touches no chip and no pad. Half
+   transparent, and gone after the first tap (see the script). */
+#bd-full { position: fixed; left: calc(8px + env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); z-index: 15;
+  width: 40px; height: 40px; border-radius: 10px; opacity: .7;
   border: 1px solid rgba(243,234,210,.5); background: rgba(10,30,34,.55); color: #f3ead2; font: 22px/38px system-ui, sans-serif;
   text-align: center; padding: 0; display: none; }
 #bd-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(10,30,34,.85); color: #f3ead2;
@@ -163,7 +170,7 @@ addEventListener('unhandledrejection', function (ev) {
 
 		<script src="e-a08de66e6e0a.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"e-a08de66e6e0a","experimentalVK":false,"fileSizes":{"p-c1911d59b5a1.pck":7953980,"e-a08de66e6e0a.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"e-a08de66e6e0a","experimentalVK":false,"fileSizes":{"p-80f08b9156d6.pck":7971308,"e-a08de66e6e0a.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -257,7 +264,7 @@ const engine = new Engine(GODOT_CONFIG);
 			|| ((navigator.maxTouchPoints || 0) > 0 && matchMedia('(any-pointer: coarse)').matches)
 			|| ('ontouchstart' in window);
 		engine.startGame({
-			'mainPack': 'p-c1911d59b5a1.pck',
+			'mainPack': 'p-80f08b9156d6.pck',
 			'args': window.bdPhone ? ['--', '--phone'] : [],
 			'onProgress': function (current, total) {
 				window.bdProgress(current, total);
@@ -299,17 +306,25 @@ const engine = new Engine(GODOT_CONFIG);
       if (p && p.then) p.catch(() => {});
     } catch (e) {}
   }
-  function showFull() { full.style.display = touch && canFull && !isFull() ? 'block' : 'none'; }
+  // The button goes away at the first tap on the game once the loading screen is gone (that tap asks for full
+  // screen itself; a tap on the loading screen does not count) so it never sits over a sheet of the game; it comes back only if the player leaves full screen.
+  let tapped = false;
+  function showFull() { full.style.display = touch && canFull && !isFull() && !tapped ? 'block' : 'none'; }
   let first = true;
-  addEventListener('pointerdown', () => {
+  addEventListener('pointerdown', (ev) => {
     hint.style.display = 'none';
     if (first && touch) goFull();
     first = false;
+    if (ev.target === full) return;   // the button hides after its own click (full screen), not before it
+    if (document.getElementById('bd-load')) return;   // a tap on the loading screen is not a tap on the game
+    tapped = true;
+    showFull();
   }, { capture: true });
   addEventListener('keydown', () => { hint.style.display = 'none'; }, { once: true });
   full.addEventListener('click', (e) => { e.stopPropagation(); goFull(); });
-  document.addEventListener('fullscreenchange', showFull);
-  document.addEventListener('webkitfullscreenchange', showFull);
+  function fullChanged() { if (!isFull()) tapped = false; showFull(); }
+  document.addEventListener('fullscreenchange', fullChanged);
+  document.addEventListener('webkitfullscreenchange', fullChanged);
   showFull();
   // no long-press menu or double-tap zoom on the game
   document.addEventListener('contextmenu', (e) => e.preventDefault());
