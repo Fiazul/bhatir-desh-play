@@ -134,6 +134,9 @@ window.bdProgress = function (cur, tot) {
   bar.firstChild.style.width = Math.max(4, Math.min(100, 100 * cur / tot)) + '%';
 };
 window.bdLoaded = function () { var l = document.getElementById('bd-load'); if (l) l.remove(); };
+// The game started after all: a line put up while it loaded (a script error on the page that did not stop it, such as a
+// check calling window.bdGame before the game had set it up) must not stay over a working game.
+window.bdClearFail = function () { var e = document.getElementById('bd-err'); if (e) { e.style.display = 'none'; e.textContent = ''; } };
 window.bdFail = function (msg) {
   if (window.bdStarted) return;   // once the game runs, the game reports its own trouble
   var e = document.getElementById('bd-err');
@@ -170,7 +173,7 @@ addEventListener('unhandledrejection', function (ev) {
 
 		<script src="e-9224abaf7735.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"e-9224abaf7735","experimentalVK":false,"fileSizes":{"p-2cf03005f9dd.pck":37364828,"e-9224abaf7735.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"e-9224abaf7735","experimentalVK":false,"fileSizes":{"p-12f2482f9493.pck":72717516,"e-9224abaf7735.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -264,7 +267,7 @@ const engine = new Engine(GODOT_CONFIG);
 			|| ((navigator.maxTouchPoints || 0) > 0 && matchMedia('(any-pointer: coarse)').matches)
 			|| ('ontouchstart' in window);
 		engine.startGame({
-			'mainPack': 'p-2cf03005f9dd.pck',
+			'mainPack': 'p-12f2482f9493.pck',
 			'args': window.bdPhone ? ['--', '--phone'] : [],
 			'onProgress': function (current, total) {
 				window.bdProgress(current, total);
@@ -279,6 +282,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}).then(() => {
 			setStatusMode('hidden');
 			window.bdStarted = true;
+			window.bdClearFail();
 			window.bdLoaded();
 		}, displayFailureNotice);
 	}
